@@ -1,0 +1,75 @@
+{% extends "store/layout.html" %}
+{% block title %}{{ product.name_ar }} | {{ store_name }}{% endblock %}
+{% block meta_description %}{{ (product.description_ar or product.name_ar)|truncate(150) }}{% endblock %}
+{% block page_id %}product{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <nav class="breadcrumb" aria-label="مسار التنقل">
+    <a href="{{ url_for('store.home') }}">الرئيسية</a> ›
+    <a href="{{ url_for('store.home', category=product.category.slug) }}#products">{{ product.category.name_ar }}</a> ›
+    <span>{{ product.name_ar }}</span>
+  </nav>
+
+  <article class="product-layout">
+    <div class="gallery">
+      <img id="main-image" class="gallery__img" alt="{{ product.name_ar }}" hidden>
+      <div id="main-placeholder" class="gallery__img img-placeholder" aria-hidden="true">🏋️</div>
+    </div>
+
+    <div class="product-info">
+      <h1>{{ product.name_ar }}</h1>
+      <p class="product-info__price">{{ product.base_price|egp }}</p>
+
+      <div class="option">
+        <p class="option__label">اللون: <strong id="color-label">—</strong></p>
+        <div id="color-options" class="option__row" role="group" aria-label="اختر اللون"></div>
+      </div>
+
+      <div class="option">
+        <p class="option__label">المقاس / الوزن</p>
+        <div id="size-options" class="option__row" role="group" aria-label="اختر المقاس"></div>
+        <p id="stock-text" class="stock-text" aria-live="polite"></p>
+      </div>
+
+      <div class="option">
+        <p class="option__label">الكمية</p>
+        <div class="qty">
+          <button type="button" id="qty-minus" aria-label="إنقاص الكمية">−</button>
+          <input type="number" id="qty-input" value="1" min="1" max="1" inputmode="numeric" aria-label="الكمية">
+          <button type="button" id="qty-plus" aria-label="زيادة الكمية">+</button>
+        </div>
+      </div>
+
+      <p id="form-message" class="form-message" role="alert" hidden></p>
+
+      <div class="product-info__actions">
+        <button type="button" id="add-to-cart" class="btn btn--primary btn--lg">أضف إلى السلة</button>
+        {# Phase 4 hook: AI product comparison #}
+           {% set first_variant = product.variants|selectattr('image_url')|first %}
+        <button type="button" class="btn btn--ai btn--lg" data-ai-compare
+                data-product-id="{{ product.id }}" data-product-name="{{ product.name_ar }}"
+                data-product-image="{{ url_for('static', filename=first_variant.image_url) if first_variant else '' }}">✨ قارن بالذكاء الاصطناعي</button>
+      </div>
+
+      {% if product.description_ar %}
+      <section class="product-section">
+        <h2>الوصف</h2>
+        <p class="prose">{{ product.description_ar }}</p>
+      </section>
+      {% endif %}
+
+      {% if spec_rows %}
+      <section class="product-section">
+        <h2>المواصفات</h2>
+        <table class="specs">
+          {% for label, value in spec_rows %}<tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+        </table>
+      </section>
+      {% endif %}
+    </div>
+  </article>
+</div>
+
+<script type="application/json" id="product-data">{{ {'id': product.id, 'name': product.name_ar, 'variants': variants}|tojson }}</script>
+{% endblock %}

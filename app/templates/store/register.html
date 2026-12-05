@@ -1,0 +1,80 @@
+{% extends "store/layout.html" %}
+{% block page_id %}register{% endblock %}
+{% block title %}إنشاء حساب جديد | {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container de-auth-wrap">
+  <div class="de-auth-card de-auth-card--wide">
+    <div class="de-auth-head">
+      <span class="de-dot"></span>
+      <h1>إنشاء حساب جديد</h1>
+    </div>
+    <p class="de-auth-sub">احفظ بيانات الشحن الخاصة بك لطلب أسرع ومتابعة حالة طلباتك في أي وقت.</p>
+
+    {% if errors %}
+    <div class="de-alert de-alert--error">
+      {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('store.register') }}" class="de-auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="de-form-row">
+        <label class="de-field">
+          <span>الاسم بالكامل *</span>
+          <input type="text" name="full_name" value="{{ form.get('full_name', '') }}" required placeholder="الاسم ثلاثي">
+        </label>
+
+        <label class="de-field">
+          <span>رقم الهاتف (واتساب) *</span>
+          <input type="tel" name="phone" value="{{ form.get('phone', '') }}" required placeholder="010xxxxxxxx" dir="ltr">
+        </label>
+      </div>
+
+      <label class="de-field">
+        <span>البريد الإلكتروني *</span>
+        <input type="email" name="email" value="{{ form.get('email', '') }}" required placeholder="example@email.com" dir="ltr">
+      </label>
+
+      <div class="de-form-row">
+        <label class="de-field">
+          <span>المحافظة</span>
+          <select name="governorate">
+            <option value="">-- اختر المحافظة --</option>
+            {% for gov in governorates %}
+            <option value="{{ gov }}" {{ 'selected' if form.get('governorate') == gov }}>{{ gov }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="de-field">
+          <span>العنوان بالتفصيل</span>
+          <input type="text" name="address" value="{{ form.get('address', '') }}" placeholder="المنطقة، اسم الشارع، رقم العقار">
+        </label>
+      </div>
+
+      <div class="de-form-row">
+        <label class="de-field">
+          <span>كلمة المرور *</span>
+          <input type="password" name="password" required minlength="6" placeholder="6 أحرف على الأقل" dir="ltr">
+        </label>
+
+        <label class="de-field">
+          <span>تأكيد كلمة المرور *</span>
+          <input type="password" name="confirm_password" required minlength="6" placeholder="أعد كتابة كلمة المرور" dir="ltr">
+        </label>
+      </div>
+
+      <button type="submit" class="de-btn-lime de-btn-full">
+        <span>إنشاء الحساب وحفظ البيانات</span>
+        <span aria-hidden="true">←</span>
+      </button>
+    </form>
+
+    <p class="de-auth-switch">
+      لديك حساب بالفعل؟ <a href="{{ url_for('store.login') }}">سجّل الدخول</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

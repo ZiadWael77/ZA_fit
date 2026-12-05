@@ -1,0 +1,10 @@
+<form method="post" action="{{ url_for('admin.order_update_status', order_id=order.id) }}" class="status-form" data-status-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if compact %}<input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">{% endif %}
+  <select name="status" aria-label="تغيير حالة الطلب" data-current="{{ order.status.value }}" {{ 'data-autosubmit' if compact }}>
+    {% for s in order_statuses %}
+    <option value="{{ s }}" {{ 'selected' if s == order.status.value }}>{{ s|status_ar }}</option>
+    {% endfor %}
+  </select>
+  {% if not compact %}<button type="submit" class="btn btn--primary btn--sm">تحديث الحالة</button>{% endif %}
+</form>

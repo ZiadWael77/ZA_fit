@@ -1,0 +1,90 @@
+{% extends "store/layout.html" %}
+{% from "store/_macros.html" import product_card, pagination %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+<section class="de-hero" style="--hero-img: url('{{ url_for('static', filename='images/hero/hero-bg.jpeg') }}')">
+  <div class="de-hero__overlay"></div>
+  <div class="container de-hero__inner">
+    <div class="de-hero__content">
+      <span class="de-hero__eyebrow">تشكيلة الموسم الجديد من ZA_Fit</span>
+      <h1 class="de-hero__title">
+        <span class="de-outline-text">نُعيد تعريف</span>
+        <span class="de-solid-text">الأداء الرياضي</span>
+      </h1>
+      <p class="de-hero__desc">
+        ملابس ومعدات رياضية احترافية مصممة لأقصى درجات التحمل والراحة في كل تمرين.
+      </p>
+      <div class="de-hero__actions">
+        <a class="de-btn-lime" href="#products">
+          <span>تسوّق الآن</span>
+          <span class="de-arrow" aria-hidden="true">←</span>
+        </a>
+        <a class="de-btn-ghost" href="#categories">استكشف الأقسام</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container de-collections" id="categories">
+  <div class="de-section-header">
+    <div>
+      <div class="de-title-row">
+        <span class="de-dot" aria-hidden="true"></span>
+        <h2 class="de-section-title">التشكيلات المميزة</h2>
+      </div>
+      <p class="de-section-sub">تدرّب بذكاء أكبر — ملابس ومعدات مختارة لرفع مستوى أدائك الرياضي.</p>
+    </div>
+    <div class="de-nav-arrows" aria-hidden="true">
+      <a href="#products" class="de-sq-btn" title="تصفح المنتجات">→</a>
+      <a href="#products" class="de-sq-btn" title="تصفح المنتجات">←</a>
+    </div>
+  </div>
+
+  {% set cat_images = {
+    'mens-sportswear': 'images/hero/cat-mens.jpg',
+    'womens-sportswear': 'images/hero/cat-womens.jpg',
+    'gym-equipment': 'images/hero/cat-gym.jpg',
+    'sports-accessories': 'images/hero/cat-acc.jpg'
+  } %}
+
+  <div class="de-collection-grid">
+    {% for c in nav_categories %}
+    {% set img_path = cat_images.get(c.slug, 'images/hero/hero-bg.jpg') %}
+    <a class="de-col-card {{ 'is-active' if active_category and active_category.id == c.id }}"
+       href="{{ url_for('store.home', category=c.slug) }}#products"
+       style="--card-bg: url('{{ url_for('static', filename=img_path) }}')">
+      <div class="de-col-card__shade"></div>
+      <div class="de-col-card__body">
+        <h3 class="de-col-card__title">{{ c.name_ar }}</h3>
+        <span class="de-btn-lime de-btn-lime--sm">
+          <span>تسوّق الآن</span>
+          <span class="de-arrow" aria-hidden="true">←</span>
+        </span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section de-products-sec" id="products">
+  <div class="section__head">
+    <div class="de-title-row">
+      <span class="de-dot" aria-hidden="true"></span>
+      <h2 class="de-section-title">{{ active_category.name_ar if active_category else 'أحدث المنتجات' }}</h2>
+    </div>
+    {% if active_category %}
+      <a class="btn btn--outline" href="{{ url_for('store.home') }}#products">عرض الكل</a>
+    {% endif %}
+  </div>
+
+  {% if cards %}
+  <div class="product-grid">
+    {% for card in cards %}{{ product_card(card) }}{% endfor %}
+  </div>
+  {{ pagination(page, 'store.home', args) }}
+  {% else %}
+  <p class="empty">لا توجد منتجات متاحة حالياً في هذا القسم.</p>
+  {% endif %}
+</section>
+{% endblock %}

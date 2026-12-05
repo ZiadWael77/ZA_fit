@@ -1,0 +1,82 @@
+{% extends "store/layout.html" %}
+{% block page_id %}account{% endblock %}
+{% block title %}حسابي | {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container de-account-wrap">
+  <div class="de-account-top">
+    <div class="de-auth-head">
+      <span class="de-dot"></span>
+      <h1>أهلاً، {{ customer.full_name }}</h1>
+    </div>
+    <form method="post" action="{{ url_for('store.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn--outline">تسجيل الخروج</button>
+    </form>
+  </div>
+
+  <div class="de-account-grid">
+    <div class="de-auth-card">
+      <h2>بياناتي المحفوظة</h2>
+      {% if saved %}
+      <div class="de-alert de-alert--success"><p>تم تحديث بياناتك بنجاح.</p></div>
+      {% endif %}
+      {% if errors %}
+      <div class="de-alert de-alert--error">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('store.account') }}" class="de-auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="de-field">
+          <span>الاسم بالكامل</span>
+          <input type="text" name="full_name" value="{{ customer.full_name }}" required>
+        </label>
+        <label class="de-field">
+          <span>البريد الإلكتروني (لا يمكن تغييره)</span>
+          <input type="email" value="{{ customer.email }}" disabled dir="ltr">
+        </label>
+        <label class="de-field">
+          <span>رقم الهاتف</span>
+          <input type="tel" name="phone" value="{{ customer.phone }}" required dir="ltr">
+        </label>
+        <label class="de-field">
+          <span>المحافظة</span>
+          <select name="governorate">
+            <option value="">-- اختر المحافظة --</option>
+            {% for gov in governorates %}
+            <option value="{{ gov }}" {{ 'selected' if customer.governorate == gov }}>{{ gov }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="de-field">
+          <span>العنوان بالتفصيل</span>
+          <input type="text" name="address" value="{{ customer.address or '' }}">
+        </label>
+        <button type="submit" class="de-btn-lime de-btn-full">حفظ التعديلات</button>
+      </form>
+    </div>
+
+    <div class="de-auth-card">
+      <h2>سجل طلباتي ({{ orders|length }})</h2>
+      {% if orders %}
+      <div class="de-orders-list">
+        {% for o in orders %}
+        <div class="de-order-row">
+          <div>
+            <strong>طلب #{{ o.id }}</strong>
+            <span class="muted">{{ o.created_at.strftime('%Y-%m-%d') }}</span>
+          </div>
+          <div>
+            <strong>{{ "%.2f"|format(o.total_amount) }} ج.م</strong>
+            <span class="badge">{{ o.status.value }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">لم تقم بأي طلبات بعد. <a href="{{ url_for('store.home') }}#products">ابدأ التسوق الآن</a></p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

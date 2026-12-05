@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import status_badge, pagination %}
+{% block title %}الطلبات{% endblock %}
+{% block page_title %}الطلبات{% endblock %}
+
+{% block content %}
+<nav class="chips" aria-label="تصفية حسب الحالة">
+  <a class="chip {{ 'is-active' if not status }}" href="{{ url_for('admin.orders', q=q or None) }}">الكل <span>{{ total_count }}</span></a>
+  {% for s in order_statuses %}
+  <a class="chip {{ 'is-active' if status == s }}" href="{{ url_for('admin.orders', status=s, q=q or None) }}">{{ s|status_ar }} <span>{{ counts.get(s, 0) }}</span></a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="filters">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="ابحث برقم الطلب أو اسم العميل أو الهاتف…" aria-label="بحث">
+  <button class="btn btn--outline" type="submit">بحث</button>
+</form>
+
+<section class="panel">
+  {% if page.items %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>#</th><th>العميل</th><th>الهاتف</th><th>المحافظة</th><th>العنوان</th><th>الدفع</th><th>الإجمالي</th><th>الحالة</th><th>تغيير الحالة</th><th>التاريخ</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for order in page.items %}
+        <tr>
+          <td><a href="{{ url_for('admin.order_detail', order_id=order.id) }}">#{{ order.id }}</a></td>
+          <td>{{ order.customer_name }}</td>
+          <td class="ltr-cell">{{ order.customer_phone }}</td>
+          <td>{{ order.governorate }}</td>
+          <td class="cell-clip" title="{{ order.address }}">{{ order.address }}</td>
+          <td>{{ order.payment_method.value|payment_ar }}</td>
+          <td>{{ order.total_amount|egp }}</td>
+          <td>{{ status_badge(order.status.value) }}</td>
+          <td>{% with compact=true %}{% include "admin/_status_form.html" %}{% endwith %}</td>
+          <td class="nowrap">{{ order.created_at|local_dt }}</td>
+          <td><a class="btn btn--outline btn--sm" href="{{ url_for('admin.order_detail', order_id=order.id) }}">التفاصيل</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination(page, 'admin.orders', args) }}
+  {% else %}<p class="empty">لا توجد طلبات مطابقة.</p>{% endif %}
+</section>
+{% endblock %}

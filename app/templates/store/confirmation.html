@@ -1,0 +1,53 @@
+{% extends "store/layout.html" %}
+{% block title %}تم استلام طلبك | {{ store_name }}{% endblock %}
+{% block page_id %}confirmation{% endblock %}
+
+{% block content %}
+<div class="container section confirm" data-order-id="{{ order.id }}">
+  <div class="confirm__badge" aria-hidden="true">✓</div>
+  <h1>تم استلام طلبك بنجاح!</h1>
+  <p class="confirm__number">رقم الطلب: <strong>#{{ order.id }}</strong></p>
+  <p class="muted">سنتواصل معك على <span class="ltr-inline">{{ order.customer_phone }}</span> لتأكيد الطلب وتحديد موعد التوصيل.</p>
+
+  {% set method = order.payment_method.value %}
+  <div class="pay-panel">
+    {% if method == 'COD' %}
+      ادفع <strong>{{ order.total_amount|egp }}</strong> نقداً للمندوب عند استلام الطلب.
+    {% elif method == 'Vodafone Cash' %}
+      حوّل <strong>{{ order.total_amount|egp }}</strong> إلى فودافون كاش: <strong class="ltr-inline">{{ payment_info.vodafone }}</strong>،
+      ثم أرسل صورة الإيصال مع رقم الطلب <strong>#{{ order.id }}</strong> لتأكيد الطلب.
+    {% else %}
+      حوّل <strong>{{ order.total_amount|egp }}</strong> عبر إنستاباي إلى: <strong class="ltr-inline">{{ payment_info.instapay }}</strong>،
+      ثم أرسل صورة الإيصال مع رقم الطلب <strong>#{{ order.id }}</strong> لتأكيد الطلب.
+    {% endif %}
+  </div>
+
+  <section class="card">
+    <h2>تفاصيل الطلب</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>المنتج</th><th>اللون</th><th>المقاس</th><th>الكمية</th><th>السعر</th></tr></thead>
+        <tbody>
+        {% for item in order.items %}
+          <tr>
+            <td>{{ item.variant.product.name_ar }}</td>
+            <td><span class="swatch-dot swatch-dot--inline" style="--swatch: {{ item.variant.color_hex }}"></span> {{ item.variant.color_name_ar }}</td>
+            <td>{{ item.variant.size }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.line_total|egp }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <dl class="totals">
+      <dt>المجموع الفرعي</dt><dd>{{ order.items|sum(attribute='line_total')|egp }}</dd>
+      <dt>الشحن ({{ order.governorate }})</dt><dd>{{ order.shipping_cost|egp }}</dd>
+      <dt class="totals__grand">الإجمالي</dt><dd class="totals__grand">{{ order.total_amount|egp }}</dd>
+    </dl>
+    <p class="muted small">العنوان: {{ order.address }}</p>
+  </section>
+
+  <a class="btn btn--primary btn--lg" href="{{ url_for('store.home') }}">متابعة التسوق</a>
+</div>
+{% endblock %}

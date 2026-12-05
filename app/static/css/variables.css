@@ -1,0 +1,37 @@
+:root {
+  /* Sporty palette: energetic orange on deep navy */
+  --color-primary: #ff5722;
+  --color-primary-dark: #e64a19;
+  --color-primary-soft: #fff1ec;
+  --color-navy: #0b1220;
+  --color-navy-2: #17233a;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-bg: #f2f5f9;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+
+  --color-success: #15803d;  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;  --color-warning-soft: #fef3c7;
+  --color-danger: #dc2626;   --color-danger-soft: #fee2e2;
+  --color-info: #0369a1;     --color-info-soft: #e0f2fe;
+  --color-violet: #6d28d9;   --color-violet-soft: #ede9fe;
+
+  --font-body: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Kufi Arabic", system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
+  --shadow-md: 0 10px 30px rgb(15 23 42 / 10%);
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --sidebar-width: 250px;
+  --transition: 150ms ease;
+}

@@ -1,0 +1,111 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'تعديل منتج' if product else 'منتج جديد' }}{% endblock %}
+{% block page_title %}{{ 'تعديل المنتج' if product else 'إضافة منتج جديد' }}{% endblock %}
+{% block page_actions %}<a class="btn btn--ghost" href="{{ url_for('admin.products') }}">العودة للمنتجات</a>{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="product-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="card">
+    <h2 class="card__title">بيانات المنتج</h2>
+    <div class="form-grid">
+      <label class="field field--wide">اسم المنتج (بالعربية)
+        <input type="text" name="name_ar" maxlength="200" required value="{{ form.name_ar }}">
+      </label>
+      <label class="field">القسم
+        <select name="category_id" required>
+          <option value="">اختر القسم</option>
+          {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.category_id == c.id }}>{{ c.name_ar }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">السعر الأساسي (ج.م)
+        <input type="number" name="base_price" min="0" step="0.01" required value="{{ form.base_price }}">
+      </label>
+      <label class="field field--wide">الوصف (بالعربية)
+        <textarea name="description_ar" rows="4">{{ form.description_ar }}</textarea>
+      </label>
+      <label class="check field--wide">
+        <input type="checkbox" name="is_active" value="on" {{ 'checked' if form.is_active }}>
+        المنتج مفعّل ويظهر في المتجر
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">المواصفات</h2>
+    <p class="muted small">تُستخدم لاحقاً في مقارنة المنتجات والمساعد الذكي.</p>
+    <div class="form-grid">
+      <label class="field">الخامة
+        <input type="text" name="spec_material" maxlength="100" value="{{ form.specs.get('material', '') }}" placeholder="مثال: بوليستر سريع الجفاف">
+      </label>
+      <label class="field">الوزن
+        <input type="text" name="spec_weight" maxlength="100" value="{{ form.specs.get('weight', '') }}" placeholder="مثال: 250 جم / 10 كجم">
+      </label>
+      <label class="field">مستوى الاستخدام
+        <select name="spec_usage_level">
+          <option value="">غير محدد</option>
+          {% for level in ['مبتدئ', 'متوسط', 'محترف'] %}
+          <option value="{{ level }}" {{ 'selected' if form.specs.get('usage_level') == level }}>{{ level }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">الرياضة المستهدفة
+        <input type="text" name="spec_target_sport" maxlength="100" value="{{ form.specs.get('target_sport', '') }}" placeholder="مثال: كمال أجسام، جري، كرة قدم">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">المتغيرات (اللون والمقاس)</h2>
+    <p class="muted small">لكل تركيبة لون + مقاس مخزون مستقل وصورة خاصة باللون.</p>
+    <div id="variants-list" class="variants-list"
+         data-static-base="{{ url_for('static', filename='') }}"
+         data-max-image-bytes="{{ config.MAX_IMAGE_BYTES }}"></div>
+    <button type="button" class="btn btn--outline" id="add-variant-btn">+ إضافة متغير</button>
+    <script type="application/json" id="variants-data">{{ variants|tojson }}</script>
+    <datalist id="size-presets">
+      <option value="S"><option value="M"><option value="L"><option value="XL"><option value="XXL"><option value="3XL">
+      <option value="قياسي"><option value="2kg"><option value="5kg"><option value="10kg"><option value="20kg">
+    </datalist>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary">حفظ المنتج</button>
+    <a class="btn btn--ghost" href="{{ url_for('admin.products') }}">إلغاء</a>
+  </div>
+</form>
+
+<template id="variant-row-template">
+  <div class="variant-row">
+    <input type="hidden" name="variant_keys" data-key-input>
+    <input type="hidden" data-field="id">
+    <div class="variant-row__head">
+      <strong class="variant-row__title"></strong>
+      <button type="button" class="btn btn--danger-ghost btn--sm" data-remove-variant>حذف المتغير</button>
+    </div>
+    <div class="variant-row__grid">
+      <label class="field">اسم اللون (بالعربية)
+        <input type="text" data-field="color_name_ar" maxlength="50" required placeholder="مثال: أسود">
+      </label>
+      <label class="field">اللون
+        <span class="color-input"><input type="color" data-field="color_hex" value="#000000"><code class="color-hex"></code></span>
+      </label>
+      <label class="field">المقاس / الوزن
+        <input type="text" data-field="size" list="size-presets" maxlength="30" required placeholder="M أو 10kg">
+      </label>
+      <label class="field">الكمية بالمخزون
+        <input type="number" data-field="stock_quantity" min="0" step="1" value="0" required>
+      </label>
+    </div>
+    <div class="variant-row__image">
+      <img class="variant-row__preview thumb thumb--lg" alt="" hidden>
+      <label class="field">صورة هذا اللون (JPG / PNG / WEBP)
+        <input type="file" data-field="image" accept="image/jpeg,image/png,image/webp">
+      </label>
+    </div>
+  </div>
+</template>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/product_form.js') }}" defer></script>{% endblock %}

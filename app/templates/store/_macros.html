@@ -1,0 +1,57 @@
+{% macro product_card(card) %}
+<article class="product-card">
+  <a
+    class="product-card__media"
+    href="{{ url_for('store.product_detail', product_id=card.id) }}"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    {% if card.image %}<img
+      src="{{ url_for('static', filename=card.image) }}"
+      alt=""
+      loading="lazy"
+    />
+    {% else %}<span class="img-placeholder">🏋️</span>{% endif %} {% if not
+    card.in_stock %}<span class="ribbon">نفدت الكمية</span>{% endif %}
+  </a>
+  <div class="product-card__body">
+    <h3 class="product-card__title">
+      <a href="{{ url_for('store.product_detail', product_id=card.id) }}"
+        >{{ card.name }}</a
+      >
+    </h3>
+    <p class="product-card__price">
+      <small>ابتداءً من</small> {{ card.price|egp }}
+    </p>
+    {% if card.colors %}
+    <ul class="swatches" aria-label="الألوان المتاحة">
+      {% for c in card.colors %}
+      <li
+        class="swatch-dot"
+        style="--swatch: {{ c.hex }}"
+        title="{{ c.name }}"
+      ></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <button type="button" class="btn-compare" data-ai-compare
+          data-product-id="{{ card.id }}" data-product-name="{{ card.name }}"
+          data-product-image="{{ url_for('static', filename=card.image) if card.image else '' }}">✨ قارن</button>
+  </div>
+</article>
+{% endmacro %} {% macro pagination(page_obj, endpoint, args) %} {% if
+page_obj.pages > 1 %}
+<nav class="pagination" aria-label="التنقل بين الصفحات">
+  {% if page_obj.has_prev %}<a
+    class="btn btn--outline"
+    href="{{ url_for(endpoint, **dict(args, page=page_obj.prev_num)) }}#products"
+    >السابق</a
+  >{% endif %}
+  <span class="muted">صفحة {{ page_obj.page }} من {{ page_obj.pages }}</span>
+  {% if page_obj.has_next %}<a
+    class="btn btn--outline"
+    href="{{ url_for(endpoint, **dict(args, page=page_obj.next_num)) }}#products"
+    >التالي</a
+  >{% endif %}
+</nav>
+{% endif %} {% endmacro %}

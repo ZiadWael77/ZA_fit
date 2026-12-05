@@ -1,0 +1,13 @@
+{% extends "store/layout.html" %}
+{% block title %}سلة التسوق | {{ store_name }}{% endblock %}
+{% block page_id %}cart{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <h1 class="section__title">سلة التسوق</h1>
+  <div id="cart-notes" class="notes" role="status"></div>
+  <div id="cart-root" class="cart-layout" aria-busy="true">
+    <p class="muted">جارٍ تحميل السلة…</p>
+  </div>
+</div>
+{% endblock %}

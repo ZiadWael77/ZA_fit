@@ -1,0 +1,33 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import flash_messages %}
+{% block body_class %}admin-shell{% endblock %}
+
+{% block body %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar__brand">{{ store_name }}<small>لوحة التحكم</small></div>
+  <nav class="sidebar__nav" aria-label="القائمة الرئيسية">
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'is-active' if request.endpoint == 'admin.dashboard' }}">لوحة المعلومات</a>
+    <a href="{{ url_for('admin.products') }}" class="{{ 'is-active' if request.endpoint.startswith('admin.product') }}">المنتجات</a>
+    <a href="{{ url_for('admin.orders') }}" class="{{ 'is-active' if request.endpoint.startswith('admin.order') }}">الطلبات</a>
+  </nav>
+  <div class="sidebar__footer">
+    <span class="sidebar__user">{{ g.admin.username }}</span>
+    <form method="post" action="{{ url_for('admin.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn--ghost-light btn--block">تسجيل الخروج</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button type="button" class="topbar__toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة">☰</button>
+    <h1 class="topbar__title">{% block page_title %}{% endblock %}</h1>
+    <div class="topbar__actions">{% block page_actions %}{% endblock %}</div>
+  </header>
+  <main class="content">
+    {{ flash_messages() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

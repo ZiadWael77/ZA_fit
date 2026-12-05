@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import status_badge %}
+{% block title %}لوحة المعلومات{% endblock %}
+{% block page_title %}لوحة المعلومات{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+  <article class="stat-card">
+    <span class="stat-card__label">إجمالي الطلبات</span>
+    <strong class="stat-card__value">{{ stats.total_orders }}</strong>
+  </article>
+  <article class="stat-card stat-card--warning">
+    <span class="stat-card__label">طلبات قيد الانتظار</span>
+    <strong class="stat-card__value">{{ stats.pending_orders }}</strong>
+  </article>
+  <article class="stat-card stat-card--success">
+    <span class="stat-card__label">إجمالي الإيرادات</span>
+    <strong class="stat-card__value">{{ stats.revenue|egp }}</strong>
+    <small class="muted">بدون الطلبات الملغاة</small>
+  </article>
+  <article class="stat-card stat-card--danger">
+    <span class="stat-card__label">تنبيهات المخزون المنخفض</span>
+    <strong class="stat-card__value">{{ stats.low_stock_count }}</strong>
+    <small class="muted">{{ threshold }} قطع أو أقل</small>
+  </article>
+</section>
+
+<div class="panels">
+  <section class="panel">
+    <header class="panel__header"><h2>المخزون المنخفض</h2></header>
+    {% if low_stock_items %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>المنتج</th><th>اللون</th><th>المقاس</th><th>الكمية</th><th></th></tr></thead>
+        <tbody>
+        {% for v in low_stock_items %}
+          <tr>
+            <td>{{ v.product.name_ar }}</td>
+            <td><span class="swatch" style="background: {{ v.color_hex }}"></span> {{ v.color_name_ar }}</td>
+            <td>{{ v.size }}</td>
+            <td><span class="badge {{ 'badge--cancelled' if v.stock_quantity == 0 else 'badge--pending' }}">{{ 'نفد' if v.stock_quantity == 0 else v.stock_quantity }}</span></td>
+            <td><a href="{{ url_for('admin.product_edit', product_id=v.product_id) }}">تعديل</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">لا توجد تنبيهات مخزون حالياً 👌</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <header class="panel__header"><h2>أحدث الطلبات</h2><a href="{{ url_for('admin.orders') }}">عرض الكل</a></header>
+    {% if recent_orders %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+          <tr>
+            <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
+            <td>{{ o.customer_name }}</td>
+            <td>{{ o.total_amount|egp }}</td>
+            <td>{{ status_badge(o.status.value) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">لا توجد طلبات بعد.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

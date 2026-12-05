@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="{% block meta_description %}متجر {{ store_name }} للملابس الرياضية ومعدات الجيم والإكسسوارات بأفضل الأسعار والشحن لجميع المحافظات.{% endblock %}">
+  <title>{% block title %}{{ store_name }} | ملابس رياضية ومعدات جيم{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/storefront.css') }}">
+</head>
+<body data-page="{% block page_id %}{% endblock %}"
+      data-static-base="{{ url_for('static', filename='') }}"
+      data-api-validate="{{ url_for('store.api_cart_validate') }}"
+      data-max-qty="{{ max_qty }}"
+      data-api-ai-compare="{{ url_for('store.api_ai_compare') }}"
+      data-api-ai-assistant="{{ url_for('store.api_ai_assistant') }}">
+
+<header class="site-header">
+    <div class="container site-header__inner">
+      <div class="header-tools">
+        <button type="button" class="tool-btn" id="lang-toggle" aria-label="تغيير اللغة">EN</button>
+        <button type="button" class="tool-btn" id="theme-toggle" aria-label="الوضع الليلي">🌙</button>
+      </div>
+      <a class="brand" href="{{ url_for('store.home') }}">
+        <img src="{{ url_for('static', filename='images/hero/logo.png') }}" alt="ZA Fit" class="brand__logo">
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="التنقل الرئيسي">
+        <a href="{{ url_for('store.home') }}">الرئيسية</a>
+        {% for c in nav_categories %}
+        <a href="{{ url_for('store.home', category=c.slug) }}#products">{{ c.name_ar }}</a>
+        {% endfor %}
+      </nav>
+      <a class="account-link" href="{{ url_for('store.account') if session.get('customer_id') else url_for('store.login') }}" aria-label="حسابي">
+        <span aria-hidden="true">👤</span>
+      
+        <span class="account-link__text">{{ session.get('customer_name').split()[0] if session.get('customer_name') else 'دخول' }}</span>
+      </a>
+      <a class="cart-link" href="{{ url_for('store.cart') }}" aria-label="سلة التسوق">
+        <span aria-hidden="true">🛒</span><span class="cart-badge" data-cart-count hidden>0</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="القائمة">☰</button>
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <strong class="brand">{{ store_name }}</strong>
+        <p>ملابس رياضية ومعدات جيم بجودة عالية، شحن لجميع محافظات مصر.</p>
+      </div>
+    </div>
+  </footer>
+
+  {# ---- Phase 4 placeholders: AI Fitness Assistant (wired up later) ---- #}
+ <button type="button" class="ai-fab" data-ai-fab aria-expanded="false" aria-controls="ai-panel">
+    <img src="{{ url_for('static', filename='images/hero/ai_logo.png') }}" alt="" class="ai-fab__logo">
+    <span class="ai-fab__label">مساعد اللياقة</span>
+  </button>
+  <aside class="ai-panel" id="ai-panel" aria-label="مساعد اللياقة الذكي" hidden>
+    <header class="ai-panel__header">
+      <strong>مساعد اللياقة الذكي</strong>
+      <button type="button" data-ai-panel-close aria-label="إغلاق">×</button>
+    </header>
+    <div id="ai-assistant-root" class="ai-panel__body">
+      <p class="muted">سيكون المساعد الذكي متاحاً قريباً لمساعدتك في اختيار الملابس والمعدات المناسبة لهدفك.</p>
+    </div>
+  </aside>
+
+  <div id="compare-bar" class="compare-bar" aria-label="شريط المقارنة" hidden></div>
+  <div id="compare-modal" class="modal" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/storefront.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/ai.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/i18n-theme.js') }}" defer></script>
+</body>
+</body>
+</html>

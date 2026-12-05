@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import status_badge %}
+{% block title %}طلب #{{ order.id }}{% endblock %}
+{% block page_title %}طلب #{{ order.id }}{% endblock %}
+{% block page_actions %}<a class="btn btn--ghost" href="{{ url_for('admin.orders') }}">العودة للطلبات</a>{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <section class="card">
+    <h2 class="card__title">بيانات العميل</h2>
+    <dl class="kv">
+      <dt>الاسم</dt><dd>{{ order.customer_name }}</dd>
+      <dt>الهاتف</dt><dd><a class="ltr-cell" href="tel:{{ order.customer_phone }}">{{ order.customer_phone }}</a></dd>
+      <dt>المحافظة</dt><dd>{{ order.governorate }}</dd>
+      <dt>العنوان</dt><dd>{{ order.address }}</dd>
+      <dt>ملاحظات</dt><dd>{{ order.notes or '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">معلومات الطلب</h2>
+    <dl class="kv">
+      <dt>التاريخ</dt><dd>{{ order.created_at|local_dt }}</dd>
+      <dt>طريقة الدفع</dt><dd>{{ order.payment_method.value|payment_ar }}</dd>
+      <dt>الحالة</dt><dd>{{ status_badge(order.status.value) }}</dd>
+    </dl>
+    {% with compact=false %}{% include "admin/_status_form.html" %}{% endwith %}
+    <p class="muted small">عند اختيار «ملغي» تُعاد كميات الطلب تلقائياً إلى المخزون.</p>
+  </section>
+</div>
+
+<section class="panel">
+  <header class="panel__header"><h2>المنتجات المطلوبة</h2></header>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>المنتج</th><th>اللون</th><th>المقاس</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+      <tbody>
+      {% for item in order.items %}
+        <tr>
+          <td>
+            {% if item.variant.image_url %}<img class="thumb" src="{{ url_for('static', filename=item.variant.image_url) }}" alt="">{% endif %}
+            <a href="{{ url_for('admin.product_edit', product_id=item.variant.product_id) }}">{{ item.variant.product.name_ar }}</a>
+          </td>
+          <td><span class="swatch" style="background: {{ item.variant.color_hex }}"></span> {{ item.variant.color_name_ar }}</td>
+          <td>{{ item.variant.size }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unit_price|egp }}</td>
+          <td>{{ item.line_total|egp }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <dl class="totals">
+    <dt>المجموع الفرعي</dt><dd>{{ order.items|sum(attribute='line_total')|egp }}</dd>
+    <dt>الشحن</dt><dd>{{ order.shipping_cost|egp }}</dd>
+    <dt class="totals__grand">الإجمالي</dt><dd class="totals__grand">{{ order.total_amount|egp }}</dd>
+  </dl>
+</section>
+{% endblock %}

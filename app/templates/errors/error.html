@@ -1,0 +1,11 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<main class="auth-card error-card">
+  <div class="error-card__code">{{ code }}</div>
+  <h1 class="auth-card__title">{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn--primary" href="{{ url_for('admin.dashboard') }}">العودة إلى لوحة التحكم</a>
+</main>
+{% endblock %}

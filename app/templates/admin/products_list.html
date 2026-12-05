@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import pagination %}
+{% block title %}المنتجات{% endblock %}
+{% block page_title %}المنتجات{% endblock %}
+{% block page_actions %}<a class="btn btn--primary" href="{{ url_for('admin.product_create') }}">+ منتج جديد</a>{% endblock %}
+
+{% block content %}
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="ابحث باسم المنتج…" aria-label="بحث">
+  <select name="category" aria-label="القسم">
+    <option value="">كل الأقسام</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name_ar }}</option>{% endfor %}
+  </select>
+  <button class="btn btn--outline" type="submit">تصفية</button>
+</form>
+
+<section class="panel">
+  {% if page.items %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>الصورة</th><th>المنتج</th><th>القسم</th><th>السعر</th><th>المتغيرات</th><th>المخزون</th><th>الحالة</th><th>إجراءات</th></tr>
+      </thead>
+      <tbody>
+      {% for p in page.items %}
+        {% set thumb = p.variants|selectattr('image_url')|first %}
+        <tr>
+          <td>{% if thumb %}<img class="thumb" src="{{ url_for('static', filename=thumb.image_url) }}" alt="">{% else %}<span class="thumb thumb--empty"></span>{% endif %}</td>
+          <td><strong>{{ p.name_ar }}</strong></td>
+          <td>{{ p.category.name_ar }}</td>
+          <td>{{ p.base_price|egp }}</td>
+          <td>{{ p.variants|length }}</td>
+          <td>{{ p.total_stock }}</td>
+          <td><span class="badge {{ 'badge--delivered' if p.is_active else 'badge--cancelled' }}">{{ 'مفعّل' if p.is_active else 'غير مفعّل' }}</span></td>
+          <td class="row-actions">
+            <a class="btn btn--outline btn--sm" href="{{ url_for('admin.product_edit', product_id=p.id) }}">تعديل</a>
+            <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}" data-confirm="هل أنت متأكد من حذف هذا المنتج نهائياً؟">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn--danger-ghost btn--sm" type="submit">حذف</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination(page, 'admin.products', args) }}
+  {% else %}<p class="empty">لا توجد منتجات مطابقة.</p>{% endif %}
+</section>
+{% endblock %}
