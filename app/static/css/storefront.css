@@ -2657,3 +2657,26 @@ html[data-theme="dark"] #compare-modal .btn {
   color: #111111;
   border-color: #a3e635;
 }
+/* منع الفراغ الجانبي في جميع الصفحات */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  /* ضبط شريط المقارنة العائم بالأسفل */
+  .compare-bar,
+  [class*="compare"] {
+    max-width: calc(100vw - 24px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    box-sizing: border-box !important;
+    flex-wrap: wrap !important;
+  }
+
+  /* منع عناصر الهيدر من دفع الشاشة يميناً */
+  header, nav, .navbar, .topbar {
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+}
